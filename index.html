@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>SSC Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#17201d;--mut:#66736e;--line:#e1e5e2;--acc:#1f6f5c;--soft:#e2f1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#101413;--card:#1a201e;--ink:#eef2f0;--mut:#9aa8a2;--line:#2c3531;--acc:#4fbf9f;--soft:#1d3a32}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px 14px 90px;max-width:560px;margin:auto}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:20px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.now{background:var(--soft);border:2px solid var(--acc)}
+.big{font-size:21px;font-weight:700;margin:2px 0}
+.row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .t{width:104px;flex:none;color:var(--mut);font-size:14px}
+.row.cur{font-weight:700;color:var(--acc)}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+button,select,input[type=number]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+input[type=number]{width:80px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;padding:14px 0;background:none;color:var(--mut)}
+nav button.on{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const D={"topics":[[1,"Quant","Number System"],[1,"Quant","Basic Calculation"],[1,"Reasoning","Alphabetical & Misc. Series"],[1,"Reasoning","Coding-Decoding"],[1,"GS","History: Indus Valley & Vedic Age"],[1,"GS","History: Buddhism & Jainism"],[1,"GS","History: Magadha Empire"],[1,"GS","History: Gupta & Vardhana Dynasties"],[1,"English","Introduction"],[1,"English","Noun"],[2,"Quant","L.C.M and H.C.F"],[2,"Quant","Surds and Indices"],[2,"Reasoning","Matrix"],[2,"Reasoning","Direction and Distance"],[2,"GS","History: Delhi Sultanate & Mughals"],[2,"GS","History: Vijayanagar & Bahmani"],[2,"GS","History: Europeans & Regional Powers"],[2,"English","Pronoun"],[2,"English","Verb"],[3,"Quant","Percentage"],[3,"Quant","Ratio and Proportion"],[3,"Reasoning","Order & Ranking"],[3,"Reasoning","Blood Relation"],[3,"GS","History: Revolt of 1857"],[3,"GS","History: Awakening & Freedom Struggle"],[3,"GS","History: Miscellaneous"],[3,"GS","History: Practice + Previous Year Questions"],[3,"English","Time and Tense"],[4,"Quant","Profit and Loss"],[4,"Quant","Simple and Compound Interest"],[4,"Reasoning","Syllogism"],[4,"Reasoning","Logical Venn Diagram"],[4,"GS","Polity: Constitutional Development"],[4,"GS","Polity: Features of the Constitution"],[4,"GS","Polity: Preamble, Union & State, Citizenship"],[4,"GS","Polity: Fundamental Rights & Duties"],[4,"English","Adjective"],[4,"English","Adverb"],[5,"Quant","Average"],[5,"Quant","Problem Based on Ages"],[5,"Reasoning","Sitting Arrangement & Puzzle"],[5,"Reasoning","Analogy"],[5,"GS","Polity: Directive Principles"],[5,"GS","Polity: Organs of Government"],[5,"GS","Polity: Local Government"],[5,"English","Preposition"],[5,"English","Conjunction"],[6,"Quant","Partnership"],[6,"Quant","Mixture & Alligation"],[6,"Reasoning","Classification"],[6,"Reasoning","Number & Continuous Pattern Series"],[6,"GS","Polity: Emergency Provision"],[6,"GS","Polity: Amendment Provision"],[6,"GS","Polity: Constitutional & Non-Constitutional Bodies"],[6,"GS","Polity: Practice + Previous Year Questions"],[6,"English","Article"],[6,"English","Error Detection"],[7,"Quant","Time and Work"],[7,"Quant","Pipe and Cistern"],[7,"Reasoning","Missing Characters"],[7,"Reasoning","Arithmetical Reasoning & Number Sets"],[7,"GS","Geography: Universe & Solar System"],[7,"GS","Geography: Geological Structure of India"],[7,"GS","Geography: Physiographical Structure"],[7,"GS","Geography: Physical Division of India"],[7,"English","Fill in the Blanks"],[7,"English","Vocabulary"],[8,"Quant","Speed, Time and Distance"],[8,"Quant","Problems on Trains"],[8,"Reasoning","Symbols and Notations"],[8,"Reasoning","Word Formation & Logical Order of Words"],[8,"GS","Geography: Hydrosphere"],[8,"GS","Geography: Our Atmosphere"],[8,"GS","Geography: Climate"],[8,"GS","Geography: Natural Vegetation & Soil"],[8,"GS","Geography: Practice + Previous Year Questions"],[8,"English","Glossary (Category Wise)"],[8,"English","Common Words (Logy, Phobia, Mania, Cracy, Cide)"],[9,"Quant","Boat and Stream"],[9,"Quant","Data Interpretation"],[9,"Reasoning","Clock"],[9,"Reasoning","Calendar"],[9,"GS","Physics: Measurement and Units"],[9,"GS","Physics: Motion and Waves"],[9,"GS","Physics: Light"],[9,"English","Cloze Test"],[10,"Quant","Algebra"],[10,"Reasoning","Dice, Cube and Cuboid"],[10,"Reasoning","Statement and Assumption"],[10,"GS","Physics: Work and Energy"],[10,"GS","Physics: Heat and Temperature"],[10,"GS","Chemistry: Atom, Element, Compound"],[10,"English","Rearrangement of Sentences"],[11,"Quant","Geometry"],[11,"Reasoning","Statement and Conclusion"],[11,"Reasoning","Mirror and Water Image"],[11,"GS","Chemistry: Acids, Bases and Salts"],[11,"GS","Chemistry: Synthetic Fibres and Plastics"],[11,"GS","Chemistry: Metals, Nonmetals, Metalloids"],[11,"GS","Chemistry: Miscellaneous"],[11,"English","Reading Comprehension"],[12,"Quant","Trigonometry"],[12,"Quant","Height and Distance"],[12,"Reasoning","Paper Folding and Cutting"],[12,"Reasoning","Figure Counting"],[12,"GS","Biology: Introduction"],[12,"GS","Biology: Cell Structure"],[12,"GS","Biology: Plant Kingdom and Human Body"],[12,"GS","Biology: Nutrition"],[12,"GS","Science: Practice + Previous Year Questions"],[12,"English","Sentence Improvement"],[13,"Quant","Co-ordinate Geometry"],[13,"Quant","Statistics (Mean, Mode, Median)"],[13,"Reasoning","Figure Completion, Embedded Figure, Figure Matrix"],[13,"Reasoning","Non-Verbal (Series, Analogy, Classification)"],[13,"GS","Biology: Disease and Prevention"],[13,"GS","Economics: Introduction"],[13,"GS","Economics: Demand and Supply"],[13,"GS","Economics: Market"],[13,"English","Misspelt or Inappropriate Words"],[14,"Quant","Mensuration I (2D)"],[14,"Reasoning","Statement and Argument"],[14,"Reasoning","Statement and Course of Action"],[14,"GS","Economics: Inflation"],[14,"GS","Economics: National Income"],[14,"GS","Economics: Banking"],[14,"English","Idiom/Phrase"],[14,"English","One Word Substitution"],[15,"Quant","Mensuration II (3D)"],[15,"Reasoning","Data Sufficiency"],[15,"Reasoning","Inequality"],[15,"Reasoning","Drawing Inferences"],[15,"GS","Economics: Budget"],[15,"GS","Economics: Economic Planning"],[15,"GS","Economics: Population, Poverty, Unemployment"],[15,"English","Active & Passive Voice"],[16,"Quant","Permutation and Combination"],[16,"Quant","Probability"],[16,"Reasoning","Address, Date & City Matching"],[16,"Reasoning","Emotional Intelligence, Cause & Effect"],[16,"Reasoning","Decision Making"],[16,"GS","Economics: Foreign Trade & Exchange"],[16,"GS","Economics: Miscellaneous"],[16,"GS","Economics: Practice + Previous Year Questions"],[16,"English","Narration"],[17,"GS","Miscellaneous Previous Year Questions"]],"cal":[["2027-01-04","2027-01-10","study",1,"Study week 1"],["2027-01-11","2027-01-17","study",2,"Study week 2"],["2027-01-18","2027-01-24","study",3,"Study week 3"],["2027-01-25","2027-01-31","study",4,"Study week 4"],["2027-02-01","2027-02-07","buffer",4,"Buffer: catch up + test (weeks 1–4)"],["2027-02-08","2027-02-14","study",5,"Study week 5"],["2027-02-15","2027-02-21","study",6,"Study week 6"],["2027-02-22","2027-02-28","study",7,"Study week 7"],["2027-03-01","2027-03-07","study",8,"Study week 8"],["2027-03-08","2027-03-14","buffer",8,"Buffer: catch up + test (weeks 1–8)"],["2027-03-15","2027-03-21","vipassana",0,"Vipassana buffer"],["2027-03-22","2027-03-28","return",0,"Vipassana buffer: return and rest"],["2027-03-29","2027-04-04","study",9,"Study week 9"],["2027-04-05","2027-04-11","study",10,"Study week 10"],["2027-04-12","2027-04-18","study",11,"Study week 11"],["2027-04-19","2027-04-25","study",12,"Study week 12"],["2027-04-26","2027-05-02","buffer",12,"Buffer: catch up + test (weeks 1–12)"],["2027-05-03","2027-05-09","study",13,"Study week 13"],["2027-05-10","2027-05-16","study",14,"Study week 14"],["2027-05-17","2027-05-23","study",15,"Study week 15"],["2027-05-24","2027-05-30","study",16,"Study week 16"],["2027-05-31","2027-06-06","final",16,"Buffer: catch up + first full mock"],["2027-06-07","2099-12-31","mock",0,"Revision and mock tests"]],"tests":[["2027-01-10","Sunday test: week 1"],["2027-01-17","Sunday test: week 2"],["2027-01-24","Sunday test: week 3"],["2027-01-31","Sunday test: week 4"],["2027-02-07","Monthly test: weeks 1–4"],["2027-02-14","Sunday test: week 5"],["2027-02-21","Sunday test: week 6"],["2027-02-28","Sunday test: week 7"],["2027-03-07","Sunday test: week 8"],["2027-03-14","Monthly test: weeks 1–8"],["2027-04-04","Sunday test: week 9"],["2027-04-11","Sunday test: week 10"],["2027-04-18","Sunday test: week 11"],["2027-04-25","Sunday test: week 12"],["2027-05-02","Monthly test: weeks 1–12"],["2027-05-09","Sunday test: week 13"],["2027-05-16","Sunday test: week 14"],["2027-05-23","Sunday test: week 15"],["2027-05-30","Sunday test: week 16"],["2027-06-06","Full mock 1"]]};
+const KEY="ssc-planner-v1";
+let S={done:{},tests:{},extra:false,mocks:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("This browser could not save. Turn off private mode.")}};
+if(!Array.isArray(S.first))S.first=["History: Europeans & Regional Powers","History: Revolt of 1857","History: Awakening & Freedom Struggle"];
+let tab="Today",week=null,timerEnd=0,picking=false;
+function ordered(){
+  const gs=D.topics.filter(t=>t[1]==="GS").map(t=>t[2]);
+  const first=S.first.filter(n=>gs.includes(n));
+  const names=first.concat(gs.filter(n=>!first.includes(n)));
+  let k=0;return D.topics.map(t=>t[1]==="GS"?[t[0],"GS",names[k++]]:t);
+}
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const nice=s=>new Date(s+"T12:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const period=()=>{const t=iso(new Date());return D.cal.find(c=>t>=c[0]&&t<=c[1])||null};
+const studyWeek=()=>{const t=iso(new Date());let n=1;D.cal.forEach(c=>{if(c[2]==="study"&&c[0]<=t)n=c[3]});return n};
+const id=t=>t[1]+"|"+t[2];
+const has=(t,k)=>!!(S.done[id(t)]||{})[k];
+const hm=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+const clock=s=>{let[h,m]=s.split(":").map(Number);return (h%12||12)+":"+String(m).padStart(2,"0")};
+
+const BASE=[["08:45","11:45","Class (travel included)"],["11:45","13:00","Lunch and rest, no study"],["13:00","13:45","Quant: new topic","Quant"],["13:45","14:00","Break: stand up, drink water"],["14:00","14:45","Quant: practice","Quant"],["14:45","16:30","Free: your things"],["16:30","17:15","Reasoning","Reasoning"],["17:15","17:30","Break"],["17:30","18:15","General Studies","GS"],["18:15","20:30","Free: your things, dinner"],["20:30","21:15","English","English"],["21:15","21:35","Current affairs"],["21:35","21:45","Tick topics, pick tomorrow's first task"]];
+const EXTRA=[["08:45","11:45","Morning class (travel included)"],["11:45","12:30","Lunch and rest"],["12:30","13:15","Quant: new topic","Quant"],["13:15","13:30","Get ready and leave"],["13:30","16:30","Extra class (travel included)"],["16:30","17:30","Rest, no study"],["17:30","18:15","Reasoning","Reasoning"],["18:15","18:30","Break"],["18:30","19:15","General Studies","GS"],["19:15","20:15","Dinner and free time"],["20:15","20:45","Quant: practice","Quant"],["20:45","21:00","Break"],["21:00","21:30","English","English"],["21:30","21:45","Current affairs"],["21:45","21:50","Tick topics, pick tomorrow's first task"]];
+const MOCK={"Quant: new topic":"Full mock test","Quant: practice":"Check your mock mistakes","Reasoning":"Revise weak topic 1","General Studies":"Revise weak topic 2","English":"Revise English or vocabulary"};
+
+function nextTopic(sub){const n=studyWeek();const t=ordered().find(t=>t[1]===sub&&t[0]<=n&&!has(t,"s"));return t?t[2]:"All caught up: revise"}
+
+function today(){
+  const now=new Date(),p=period(),mins=now.getHours()*60+now.getMinutes();
+  let h=`<h1>${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})}</h1><div class="mut">${p?esc(p[4]):"Plan starts Mon 4 Jan 2027. This is a preview."}</div>`;
+  const kind=p?p[2]:"study";
+  if(kind==="vipassana"||kind==="return") return h+`<div class="card now"><div class="big">No study plan today</div>${kind==="return"?"Settle back in. Open the app again when you are ready.":"Focus on your course or rest."}</div>`+timer();
+  if(now.getDay()===0&&kind!=="mock") return h+`<div class="card now"><div class="big">Sunday</div>1. Catch up on one missed topic<br>2. Take this week's test<br>3. Write down your mistakes<br>4. Revise current affairs</div>`+timer();
+  const list=S.extra?EXTRA:BASE;
+  const info=b=>{let label=b[2],sub="";if(kind==="mock")label=MOCK[label]||label;else if(b[3])sub=kind==="study"?nextTopic(b[3]):"Catch up: "+nextTopic(b[3]);return[label,sub]};
+  const i=list.findIndex(b=>mins>=hm(b[0])&&mins<hm(b[1]));
+  if(i>=0){const[l,s]=info(list[i]);h+=`<div class="card now"><div class="mut">NOW, until ${clock(list[i][1])}</div><div class="big">${esc(l)}</div>${esc(s)}</div>`;
+    if(list[i+1])h+=`<div class="mut">Next at ${clock(list[i+1][0])}: ${esc(info(list[i+1])[0])}</div>`}
+  else h+=`<div class="card now"><div class="big">${mins<hm(list[0][0])?"Day starts at "+clock(list[0][0]):"Done for today. Sleep well."}</div></div>`;
+  h+=timer();
+  h+=`<label class="chk"><input type="checkbox" data-extra ${S.extra?"checked":""}>I have the extra 2–4 class</label><div class="card">`;
+  list.forEach((b,j)=>{const[l,s]=info(b);h+=`<div class="row ${j===i?"cur":""}"><div class="t">${clock(b[0])}–${clock(b[1])}</div><div>${esc(l)}${s?`<div class="mut">${esc(s)}</div>`:""}</div></div>`});
+  return h+`</div>`;
+}
+const left=()=>Math.max(0,Math.round((timerEnd-Date.now())/1000));
+const timerText=()=>{if(!timerEnd)return"Start a 25-minute block";const s=left();return s?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} left (tap to stop)`:"Block done. Take 5. (tap to reset)"};
+function timer(){return `<p><button class="main" id="timer" style="width:100%">${timerText()}</button></p>`}
+
+function topics(){
+  if(week===null)week=studyWeek();
+  let h=`<h1>Topics</h1><select id="week">`;
+  for(let w=1;w<=17;w++)h+=`<option value="${w}" ${w===week?"selected":""}>${w===17?"Last: previous year papers":"Study week "+w}${w===studyWeek()?" (now)":""}</option>`;
+  h+=`</select>`;
+  const left=D.topics.filter(t=>t[1]==="GS"&&!S.first.includes(t[2])&&!has(t,"s"));
+  h+=`<details class="card" id="pick" ${picking?"open":""}><summary><b>Choose GS topics to do first</b></summary><p class="mut">They are done in this order. The rest follow as before.</p>`;
+  S.first.forEach((n,j)=>{h+=`<div class="row" style="align-items:center"><div style="flex:1">${j+1}. ${esc(n)}</div><button data-drop="${j}" aria-label="Remove ${esc(n)}">✕</button></div>`});
+  h+=`<p><select id="add" style="width:100%"><option value="">Add a topic…</option>${left.map(t=>`<option>${esc(t[2])}</option>`).join("")}</select></p></details>`;
+  ["Quant","Reasoning","GS","English"].forEach(sub=>{
+    const list=ordered().map((t,i)=>[t,i]).filter(([t])=>t[0]===week&&t[1]===sub);if(!list.length)return;
+    h+=`<h2>${sub}</h2><div class="card">`;
+    list.forEach(([t,i])=>{h+=`<div class="row" style="display:block"><b>${esc(t[2])}</b><div style="display:flex;gap:16px;margin-top:6px">`+[["s","Study"],["w","Sunday test"],["m","Monthly test"]].map(([k,n])=>`<label style="display:flex;gap:5px;align-items:center;font-size:14px"><input type="checkbox" data-i="${i}" data-k="${k}" ${has(t,k)?"checked":""}>${n}</label>`).join("")+`</div></div>`});
+    h+=`</div>`});
+  h+=`<h2>Studied so far</h2><div class="card">`;
+  ["Quant","Reasoning","GS","English"].forEach(sub=>{const all=D.topics.filter(t=>t[1]===sub),n=all.filter(t=>has(t,"s")).length;h+=`<div>${sub}: ${n} of ${all.length}<div class="bar"><i style="width:${100*n/all.length}%"></i></div></div>`});
+  return h+`</div>`;
+}
+function tests(){
+  const list=D.tests.map(t=>[nice(t[0]),t[1]]);
+  for(let n=2;n<=S.mocks;n++)list.push(["","Full mock "+n]);
+  let h=`<h1>Tests</h1><div class="mut">Enter your score and what went wrong.</div>`;
+  list.forEach(([d,n])=>{const r=S.tests[n]||{};const pct=r.s>=0&&r.s!==""&&r.o>0?` · ${Math.round(100*r.s/r.o)}%`:"";
+    h+=`<div class="card"><b>${esc(n)}</b> <span class="mut">${d}<span data-pct>${pct}</span></span><div style="margin-top:6px"><input type="number" inputmode="decimal" data-t="${esc(n)}" data-f="s" value="${esc(r.s??"")}" placeholder="Score" aria-label="Score"> / <input type="number" inputmode="decimal" data-t="${esc(n)}" data-f="o" value="${esc(r.o??"")}" placeholder="Out of" aria-label="Out of"></div><textarea rows="2" data-t="${esc(n)}" data-f="w" placeholder="Weak topics">${esc(r.w??"")}</textarea></div>`});
+  return h+`<button id="addmock">Add another mock</button>`;
+}
+function plan(){
+  const p=period();
+  let h=`<h1>Plan</h1><div class="card">`;
+  D.cal.forEach(c=>{h+=`<div class="row ${c===p?"cur":""}"><div class="t">${nice(c[0])}${c[2]==="mock"?" onward":" – "+nice(c[1])}</div><div>${esc(c[4])}</div></div>`});
+  return h+`</div><h2>Backup</h2><div class="mut">Your ticks are saved only on this phone. Save a backup now and then.</div><p><button id="export">Save backup</button></p><p>Restore a backup: <input type="file" id="import" accept=".json,application/json"></p>`;
+}
+const views={Today:today,Topics:topics,Tests:tests,Plan:plan};
+function render(){app.innerHTML=views[tab]();document.getElementById("nav").innerHTML=Object.keys(views).map(k=>`<button data-tab="${k}" class="${k===tab?"on":""}">${k}</button>`).join("")}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;week=null;render();scrollTo(0,0)}
+  if(b.id==="timer"){timerEnd=timerEnd?0:Date.now()+25*60000;b.textContent=timerText()}
+  if(b.dataset.drop){S.first.splice(Number(b.dataset.drop),1);picking=true;save();render()}
+  if(b.id==="addmock"){S.mocks++;save();render()}
+  if(b.id==="export"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="ssc-backup.json";a.click()}
+});
+document.addEventListener("change",e=>{const x=e.target;
+  if(x.id==="add"&&x.value){S.first.push(x.value);picking=true;save();render()}
+  if(x.id==="week"){week=Number(x.value);render()}
+  if("extra" in x.dataset){S.extra=x.checked;save();render()}
+  if(x.dataset.k){const t=ordered()[x.dataset.i];(S.done[id(t)]=S.done[id(t)]||{})[x.dataset.k]=x.checked;save();render()}
+  if(x.id==="import"&&x.files[0])x.files[0].text().then(s=>{const o=JSON.parse(s);if(!o.done||!o.tests)throw 0;S=Object.assign(S,o);save();render();alert("Backup restored.")}).catch(()=>alert("That is not a planner backup file."));
+});
+document.addEventListener("input",e=>{const x=e.target;if(!x.dataset.t)return;const r=S.tests[x.dataset.t]=S.tests[x.dataset.t]||{};r[x.dataset.f]=x.value;save();
+  const el=x.closest(".card").querySelector("[data-pct]");el.textContent=r.s&&r.o>0?` · ${Math.round(100*r.s/r.o)}%`:""});
+setInterval(()=>{const b=document.getElementById("timer");if(b&&timerEnd){b.textContent=timerText();if(!left()&&navigator.vibrate&&Date.now()-timerEnd<1500)navigator.vibrate(400)}},1000);
+setInterval(()=>{if(tab==="Today")render()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="Today")render()});
+document.addEventListener("toggle",e=>{if(e.target.id==="pick")picking=e.target.open},true);
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
